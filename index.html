@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Animated Chart Demo</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Load Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+    <style>
+        /* Custom styles to ensure the canvas is responsive and centered */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f7f7f7;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+        .chart-container {
+            position: relative;
+            max-width: 800px;
+            width: 100%;
+            height: 400px; /* Fixed height for better presentation */
+        }
+    </style>
+</head>
+<body>
+    <div class="w-full max-w-4xl p-6 bg-white shadow-xl rounded-xl">
+        <h1 class="text-3xl font-bold text-gray-800 mb-4 text-center">Quarterly Sales Performance</h1>
+        <p class="text-center text-gray-500 mb-6">Click the button to see the chart smoothly animate to new data points.</p>
+
+        <!-- Chart Canvas Container -->
+        <div class="chart-container mx-auto p-4 border border-gray-200 rounded-lg">
+            <canvas id="salesChart"></canvas>
+        </div>
+
+        <!-- Animation Trigger Button -->
+        <div class="flex justify-center mt-8">
+            <button id="animateButton"
+                    class="px-6 py-3 bg-indigo-600 text-white font-semibold rounded-lg shadow-md hover:bg-indigo-700 transition duration-300 ease-in-out transform hover:scale-105 active:scale-100">
+                Animate Data Update
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // Define initial data
+        const initialData = [350, 480, 220, 550];
+
+        // Function to generate new, slightly random data
+        function generateNewData(oldData) {
+            return oldData.map(value => {
+                // Generate a new value within +/- 30% of the old value
+                const change = Math.floor(Math.random() * (value * 0.6)) - (value * 0.3);
+                let newValue = Math.max(100, value + change); // Keep value above a floor of 100
+                return Math.round(newValue);
+            });
+        }
+
+        const ctx = document.getElementById('salesChart').getContext('2d');
+
+        // Create the initial Chart.js object
+        const salesChart = new Chart(ctx, {
+            type: 'bar', // Using a bar chart for clear animation
+            data: {
+                labels: ['Q1 2024', 'Q2 2024', 'Q3 2024', 'Q4 2024'],
+                datasets: [{
+                    label: 'Sales ($k)',
+                    data: initialData,
+                    backgroundColor: [
+                        'rgba(79, 70, 229, 0.8)', // Indigo
+                        'rgba(14, 165, 233, 0.8)', // Sky
+                        'rgba(16, 185, 129, 0.8)', // Emerald
+                        'rgba(249, 115, 22, 0.8)' // Orange
+                    ],
+                    borderColor: [
+                        'rgb(79, 70, 229)',
+                        'rgb(14, 165, 233)',
+                        'rgb(16, 185, 129)',
+                        'rgb(249, 115, 22)'
+                    ],
+                    borderWidth: 1,
+                    borderRadius: 8, // Rounded bar tops for modern look
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                animation: {
+                    // Chart.js uses the 'transitions' configuration for smooth updates
+                    duration: 1000, // Duration of the animation in milliseconds
+                    easing: 'easeInOutQuad' // Type of easing function
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        title: {
+                            display: true,
+                            text: 'Value (in $k)',
+                            color: '#333'
+                        }
+                    },
+                    x: {
+                        grid: {
+                            display: false // Clean up the x-axis
+                        }
+                    }
+                },
+                plugins: {
+                    legend: {
+                        display: true
+                    },
+                    title: {
+                        display: false
+                    }
+                }
+            }
+        });
+
+        // Event listener for the animation button
+        document.getElementById('animateButton').addEventListener('click', () => {
+            // Generate the new data set
+            const newData = generateNewData(salesChart.data.datasets[0].data);
+
+            // Update the chart's data property
+            salesChart.data.datasets[0].data = newData;
+
+            // Call update(), which triggers the built-in animation/transition
+            salesChart.update();
+        });
+    </script>
+</body>
+</html>
